@@ -14,5 +14,5 @@ jobs:
     if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     uses: Arcanada-one/datarim/.github/workflows/public-surface-lint.yml@67bfc7cf2e9eceaeb4945b50ec808e43ad67fcf8
     with:
-      datarim_ref: '8e738a4f583cb96904c41573ca5334dc148ec252'
+      datarim_ref: '67bfc7cf2e9eceaeb4945b50ec808e43ad67fcf8'
       paths: 'README.md CHANGELOG.md CONTRIBUTING.md PROJECT_AAL.md docs packages'
