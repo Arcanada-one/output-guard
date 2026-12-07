@@ -8,7 +8,7 @@ version = "0.1.3"
 description = "Validate, repair, retry LLM structured output (JSON/YAML/TOML/python-literal)"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Arcanada", email = "pavel@arcanada.one" }]
+authors = [{ name = "Arcanada", email = "pavel@arcanada.ai" }]
 keywords = ["llm", "json", "yaml", "toml", "repair", "structured-output", "pydantic", "arcanada"]
 classifiers = [
   "Development Status :: 3 - Alpha",

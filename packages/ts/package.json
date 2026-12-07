@@ -3,7 +3,7 @@
   "version": "0.1.5",
   "description": "Validate, repair, retry LLM structured output (JSON / YAML / TOML / Python literal) — 15-strategy two-pass repair chain with Zod adapter.",
   "license": "MIT",
-  "author": "Arcanada <pavel@arcanada.one>",
+  "author": "Arcanada <pavel@arcanada.ai>",
   "homepage": "https://github.com/Arcanada-one/output-guard",
   "repository": {
     "type": "git",
