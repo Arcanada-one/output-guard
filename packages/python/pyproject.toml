@@ -47,6 +47,9 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/output_guard"]
 
+[tool.hatch.build.targets.sdist]
+include = ["/src/output_guard", "/tests", "/README.md", "/pyproject.toml"]
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100

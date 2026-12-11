@@ -24,10 +24,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: uv pip install --system -e ".[dev]"
-      - run: pytest -v
-      - run: uv pip install --system build
-      - run: python -m build
+      # Isolated venv: the self-hosted runners share one tool-cache Python, so
+      # editable installs into it race between jobs (py-v0.2.0 failed with
+      # "No module named output_guard").
+      - run: uv venv "$RUNNER_TEMP/og-publish-venv" --python "$(which python)"
+      - run: uv pip install --python "$RUNNER_TEMP/og-publish-venv/bin/python" -e ".[dev]"
+      - run: '"$RUNNER_TEMP/og-publish-venv/bin/python" -m pytest -v'
+      - run: uv build --out-dir dist
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: packages/python/dist/
