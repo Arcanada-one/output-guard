@@ -8,3 +8,7 @@
 {"in": "{\"a\":1}", "out": "{\"a\":1}"}
 {"in": "\u201ckey\u201d: \u2018val\u2019", "out": "\"key\": \"val\""}
 {"in": "''", "out": "\"\""}
+{"in": "{\"note\": \"it's fine\"}", "out": "{\"note\": \"it's fine\"}"}
+{"in": "{'msg': 'it\\'s ok'}", "out": "{\"msg\": \"it's ok\"}"}
+{"in": "{\"q\": \"\u00ab\u0446\u0438\u0442\u0430\u0442\u0430\u00bb and \u2019tick\u2019\"}", "out": "{\"q\": \"\u00ab\u0446\u0438\u0442\u0430\u0442\u0430\u00bb and \u2019tick\u2019\"}"}
+{"in": "{'a': 'He said \"hi\"'}", "out": "{\"a\": \"He said \\\"hi\\\"\"}"}

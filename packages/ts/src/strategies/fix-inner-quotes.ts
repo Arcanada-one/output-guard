@@ -34,9 +34,9 @@ export const fixInnerQuotes = (text: string): string => {
     }
     if (ch === '"') {
       // Check if this quote closes the string or is embedded
-      // Heuristic: if next non-whitespace char is : , } ] then it closes
+      // Heuristic: if next non-whitespace char (newlines included) is : , } ] then it closes
       let j = i + 1;
-      while (j < text.length && (text[j] === " " || text[j] === "\t")) j++;
+      while (j < text.length && (text[j] === " " || text[j] === "\t" || text[j] === "\n" || text[j] === "\r")) j++;
       const next = text[j];
       const isCloser =
         next === ":" ||

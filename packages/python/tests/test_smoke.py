@@ -38,3 +38,11 @@ def test_schema_validation_error_no_issues() -> None:
 def test_parse_error_raises() -> None:
     with pytest.raises(ParseError):
         raise ParseError("test")
+
+
+def test_version_matches_distribution_metadata() -> None:
+    from importlib.metadata import version
+
+    import output_guard
+
+    assert output_guard.__version__ == version("arcanada-output-guard")

@@ -8,3 +8,5 @@
 {"in": "\ufeff", "out": ""}
 {"in": "ab", "out": "ab"}
 {"in": "\u010aa\ud801", "out": "\na\ufffd"}
+{"in": "{\"emoji\": \"\ud83d\ude81\u2705\"}", "out": "{\"emoji\": \"\ud83d\ude81\u2705\"}"}
+{"in": "ok \ud83d\ude00 \ud800 end", "out": "ok \ud83d\ude00 \ufffd end"}

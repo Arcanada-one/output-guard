@@ -11,7 +11,12 @@ export const fixEncoding = (text: string): string => {
   }
   // GPT tokeniser artefacts: Ċ (Ċ) → newline, Ġ (Ġ) → space
   result = result.replace(/Ċ/g, "\n").replace(/Ġ/g, " ");
-  // Lone surrogates → replacement character
-  result = result.replace(/[\uD800-\uDFFF]/g, "�");
+  // Lone (unpaired) surrogates → replacement character. JS strings are
+  // UTF-16, so a valid astral character (emoji, CJK ext.) is a high+low pair
+  // and must be left intact; only halves without a partner are replaced.
+  result = result.replace(
+    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+    "\uFFFD",
+  );
   return result;
 };

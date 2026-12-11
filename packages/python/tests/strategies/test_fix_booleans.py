@@ -18,9 +18,9 @@ def test_all_in_one() -> None:
 
 
 def test_string_quote_boundary() -> None:
-    # "True" as string label — word boundary between " and T means \bTrue\b matches
-    # this is a documented limitation per Implementation Notes item 1
-    assert fix_booleans('{"label": "True"}') == '{"label": "true"}'
+    # Python literals inside string values are data, not literals: left untouched.
+    assert fix_booleans('{"label": "True"}') == '{"label": "True"}'
+    assert fix_booleans('{"msg": "x True y", "ok": True}') == '{"msg": "x True y", "ok": true}'
 
 
 def test_camelcase_passthrough() -> None:

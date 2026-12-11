@@ -8,3 +8,5 @@
 {"in": "{\"a\": \"x\"", "out": "{\"a\": \"x\""}
 {"in": "{\"q\": \"a \"b\" c\"}", "out": "{\"q\": \"a \\\"b\\\" c\"}"}
 {"in": "{\"u\":\"v\"}", "out": "{\"u\":\"v\"}"}
+{"in": "{\n  \"path\": \"notes/meeting.txt\"\n}", "out": "{\n  \"path\": \"notes/meeting.txt\"\n}"}
+{"in": "{\r\n  \"a\": \"x\",\r\n  \"b\": \"y\"\r\n}", "out": "{\r\n  \"a\": \"x\",\r\n  \"b\": \"y\"\r\n}"}

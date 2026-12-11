@@ -1,6 +1,7 @@
 /**
  * Two-pass orchestrator.
  *
+ * Fast path: input that parses as-is is returned unchanged (`repaired: false`).
  * Pass A: apply all 15 strategies in CANONICAL_ORDER, then parse once.
  * Pass B: for each strategy individually, apply → parse. First success wins.
  *
@@ -27,8 +28,12 @@ type SchemaValidator<T = unknown> = (data: unknown) => ValidationResult<T>;
 const resolveFormat = (text: string, format: Format): Exclude<Format, "auto"> =>
   format === "auto" ? detectFormat(text) : format;
 
-/** Attempt to parse text in the given format. Returns parsed value or null on failure. */
-const tryParse = (text: string, format: Exclude<Format, "auto">): unknown | null => {
+/** Marker for a failed parse. `null` cannot be used: it is a valid JSON value. */
+const PARSE_FAILED: unique symbol = Symbol("parse-failed");
+type Parsed = unknown | typeof PARSE_FAILED;
+
+/** Attempt to parse text in the given format. Returns parsed value or PARSE_FAILED. */
+const tryParse = (text: string, format: Exclude<Format, "auto">): Parsed => {
   try {
     switch (format) {
       case "json":   return parseJson(text);
@@ -37,7 +42,18 @@ const tryParse = (text: string, format: Exclude<Format, "auto">): unknown | null
       case "python": return parsePythonLiteral(text);
     }
   } catch {
-    return null;
+    return PARSE_FAILED;
+  }
+  return PARSE_FAILED;
+};
+
+/** Parse the input exactly as given, with no repair (JSON: plain JSON.parse). */
+const strictParse = (text: string, format: Exclude<Format, "auto">): Parsed => {
+  if (format !== "json") return tryParse(text, format);
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return PARSE_FAILED;
   }
 };
 
@@ -67,7 +83,7 @@ const passA = (
     current = next;
   }
   const parsed = tryParse(current, format);
-  if (parsed !== null) return { text: current, applied };
+  if (parsed !== PARSE_FAILED) return { text: current, applied };
   return null;
 };
 
@@ -80,7 +96,7 @@ const passB = (
     const candidate = fn(text);
     if (candidate === text) continue;
     const parsed = tryParse(candidate, format);
-    if (parsed !== null) return { text: candidate, applied: [name] };
+    if (parsed !== PARSE_FAILED) return { text: candidate, applied: [name] };
   }
   return null;
 };
@@ -96,8 +112,20 @@ export const repair = <T = unknown>(
 ): RepairResult<T> => {
   const fmt = resolveFormat(text, format);
 
-  // Pass A — combined apply, then parse once. Strategies that no-op still leave
-  // text unchanged, so a clean-input case reaches tryParse via empty `applied`.
+  // Fast path: input that already parses is returned untouched. Running the
+  // strategies on valid input can only change data, never fix it.
+  const direct = strictParse(text, fmt);
+  if (direct !== PARSE_FAILED) {
+    return {
+      repaired: false,
+      data: runSchema<T>(direct, schema),
+      raw: text,
+      strategiesApplied: [],
+      pass: "A",
+    };
+  }
+
+  // Pass A — combined apply, then parse once.
   const aResult = passA(text, fmt);
   if (aResult !== null) {
     const parsed = tryParse(aResult.text, fmt);
@@ -136,7 +164,7 @@ export const validate = <T = unknown>(
 ): ValidationResult<T> => {
   const fmt = resolveFormat(text, format);
   const parsed = tryParse(text, fmt);
-  if (parsed === null) {
+  if (parsed === PARSE_FAILED) {
     return { valid: false, errors: ["Parse failed"] };
   }
   if (!schema) {
@@ -153,7 +181,7 @@ export const validateAndRepair = <T = unknown>(
 ): { validation: ValidationResult<T>; repair: RepairResult<T> | null } => {
   const fmt = resolveFormat(text, format);
   const directParse = tryParse(text, fmt);
-  if (directParse !== null) {
+  if (directParse !== PARSE_FAILED) {
     const vResult: ValidationResult<T> = schema
       ? schema(directParse)
       : { valid: true as const, data: directParse as T };
@@ -187,7 +215,7 @@ export const validateAndRepair = <T = unknown>(
 export const parse = (text: string, format: Format = "auto"): unknown => {
   const fmt = resolveFormat(text, format);
   const result = tryParse(text, fmt);
-  if (result === null) {
+  if (result === PARSE_FAILED) {
     throw new SchemaValidationError(`Failed to parse as ${fmt}`, []);
   }
   return result;

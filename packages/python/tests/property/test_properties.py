@@ -97,3 +97,34 @@ def test_trailing_comma_round_trip(value: object) -> None:
     broken = raw[:-1] + "," + raw[-1]
     fixed = fix_commas(broken)
     assert json.loads(fixed) == value
+
+
+# Unrestricted text: quotes, apostrophes, comment markers, separators,
+# typographic quotes and astral characters inside string values. The atom
+# alphabet above blacklists these, which hid every string-awareness bug.
+_any_text = st.text(
+    alphabet=st.characters(blacklist_categories=("Cs",)),
+    max_size=12,
+)
+_rich_value = st.recursive(
+    st.one_of(st.none(), st.booleans(), st.integers(), _any_text),
+    lambda c: st.one_of(
+        st.lists(c, max_size=4),
+        st.dictionaries(_any_text, c, max_size=4),
+    ),
+    max_leaves=12,
+)
+
+
+@given(_rich_value, st.sampled_from([None, 2]), st.booleans())
+@settings(max_examples=300, deadline=None)
+def test_repair_is_identity_on_valid_json(
+    value: object, indent: int | None, ascii_only: bool
+) -> None:
+    """Valid JSON must come back unchanged, whatever its strings contain."""
+    text = json.dumps(value, indent=indent, ensure_ascii=ascii_only)
+    result = repair(text, "json")
+    assert result.repaired is False
+    assert result.strategies_applied == []
+    assert result.raw == text
+    assert result.data == value

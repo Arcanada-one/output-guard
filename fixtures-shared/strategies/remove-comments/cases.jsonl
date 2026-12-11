@@ -8,3 +8,6 @@
 {"in": "a # tail", "out": "a "}
 {"in": "a // b\nc", "out": "a \nc"}
 {"in": "{\"a\":\"//u\"}", "out": "{\"a\":\"//u\"}"}
+{"in": "{'note': '# TODO keep', 'b': 1}", "out": "{'note': '# TODO keep', 'b': 1}"}
+{"in": "{\"url\": \"http://x.io/a\"} // trailing", "out": "{\"url\": \"http://x.io/a\"} "}
+{"in": "{'a': '// not a comment'}", "out": "{'a': '// not a comment'}"}

@@ -2,6 +2,7 @@
 
 Mirror of packages/ts/src/orchestrator.ts.
 
+Fast path: input that parses as-is is returned unchanged (``repaired=False``).
 Pass A: apply all 15 strategies in CANONICAL_ORDER, then parse once.
 Pass B: for each strategy individually, apply → parse. First success wins.
 
@@ -14,6 +15,7 @@ Outcome contract (caller-side catch is canonical):
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from typing import Any, Literal
 
@@ -38,6 +40,24 @@ def _resolve_format(text: str, fmt: Format) -> ConcreteFormat:
     if fmt == "auto":
         return detect_format(text)
     return fmt
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"non-standard JSON constant {name}")
+
+
+def _strict_parse(text: str, fmt: ConcreteFormat) -> Any:
+    """Parse the input exactly as given, with no repair of any kind.
+
+    JSON uses the standard library parser with ``NaN``/``Infinity`` rejected, so
+    the result matches ``JSON.parse`` in the TypeScript package.
+    """
+    if fmt == "json":
+        try:
+            return json.loads(text, parse_constant=_reject_constant)
+        except ValueError:
+            return _SENTINEL_FAILURE
+    return _try_parse(text, fmt)
 
 
 def _try_parse(text: str, fmt: ConcreteFormat) -> Any:
@@ -123,6 +143,18 @@ def repair(
 
     validator = _coerce_validator(schema)
     concrete = _resolve_format(text, fmt)
+
+    # Fast path: input that already parses is returned untouched. Running the
+    # strategies on valid input can only change data, never fix it.
+    direct = _strict_parse(text, concrete)
+    if direct is not _SENTINEL_FAILURE:
+        return RepairResult(
+            repaired=False,
+            raw=text,
+            pass_="A",
+            data=_run_schema(direct, validator),
+            strategies_applied=[],
+        )
 
     a_result = _pass_a(text, concrete)
     if a_result is not None:

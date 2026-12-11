@@ -31,7 +31,7 @@ def fix_inner_quotes(text: str) -> str:
             continue
         if ch == '"':
             j = i + 1
-            while j < n and text[j] in (" ", "\t"):
+            while j < n and text[j] in (" ", "\t", "\n", "\r"):
                 j += 1
             nxt = text[j] if j < n else None
             is_closer = nxt in (":", ",", "}", "]", None) or j >= n

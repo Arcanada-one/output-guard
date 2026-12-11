@@ -3,6 +3,9 @@
 Mirror surface of `@arcanada/output-guard` (TypeScript).
 """
 
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
+
 from .adapters import SchemaAdapter, jsonschema_adapter, pydantic_adapter
 from .batch import repair_batch, validate_batch
 from .class_api import OutputGuard
@@ -27,7 +30,10 @@ from .results import (
 from .retry_prompt import Message, RetryPromptOptions, RetryPromptResult, retry_prompt
 from .strategies import CANONICAL_ORDER, STRATEGY_NAMES
 
-__version__ = "0.1.0"
+try:
+    __version__ = _pkg_version("arcanada-output-guard")
+except PackageNotFoundError:  # pragma: no cover - source checkout without install
+    __version__ = "0.0.0"
 
 __all__ = [
     "CANONICAL_ORDER",

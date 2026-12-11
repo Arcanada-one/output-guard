@@ -8,3 +8,4 @@
 {"in": "{\"a\":   NaN}", "out": "{\"a\": null}"}
 {"in": "{\"a\": true}", "out": "{\"a\": true}"}
 {"in": "{\"a\": \"Nancy\"}", "out": "{\"a\": \"Nancy\"}"}
+{"in": "{\"text\": \"value: undefined\"}", "out": "{\"text\": \"value: undefined\"}"}

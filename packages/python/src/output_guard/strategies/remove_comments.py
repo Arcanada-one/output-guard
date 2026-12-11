@@ -6,6 +6,15 @@ Mirror of packages/ts/src/strategies/remove-comments.ts.
 from __future__ import annotations
 
 
+def _at_value_position(out: list[str]) -> bool:
+    """True if the last non-whitespace output char is where a value/key can start."""
+    for chunk in reversed(out):
+        stripped = chunk.rstrip()
+        if stripped:
+            return stripped[-1] in "{[,:"
+    return True
+
+
 def remove_comments(text: str) -> str:
     out: list[str] = []
     i = 0
@@ -34,6 +43,16 @@ def remove_comments(text: str) -> str:
             in_string = True
             out.append(ch)
             i += 1
+            continue
+        if ch == "'" and _at_value_position(out):
+            # Single-quoted (Python-style) string: copy verbatim so '#' or '//'
+            # inside it is not mistaken for a comment.
+            j = i + 1
+            while j < n and text[j] != "'":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(text[i:j])
+            i = j
             continue
         if ch == "/" and i + 1 < n and text[i + 1] == "/":
             while i < n and text[i] != "\n":

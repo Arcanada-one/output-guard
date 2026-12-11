@@ -6,11 +6,18 @@ Strategies (`fix-quotes`, `fix-commas`, `fix-keys`, …) are non-commutative. Ap
 
 ## Decision
 
-**Two-pass orchestrator.**
+**Two-pass orchestrator with a strict-parse fast path.**
 
+0. **Fast path — strict parse.** If the input already parses strictly (for JSON: `JSON.parse` / `json.loads` with `NaN`/`Infinity` rejected), it is returned as-is: `repaired = false`, `strategies_applied = []`, `pass = "A"`, schema still validated. No strategy ever touches valid input, so valid output can never be corrupted by a repair.
 1. **Pass A — combined apply.** Run the full strategy chain in declared order, single pass. Most production failures (markdown fences, trailing commas, Python booleans) are independent and clean up in one shot. Fast path: ~250µs median.
 2. **Pass B — isolating fallback.** If Pass A output fails schema validation, replay each strategy in isolation against the original input, picking the first repair that schema-validates. Slower (~3ms worst case) but interaction-safe.
 3. **Exhausted.** Both passes failed → `RepairReport.pass = "exhausted"` + `final_valid = false`.
+
+## String awareness
+
+Every strategy that rewrites tokens (`fix-booleans`, `fix-keys`, `fix-commas`, `fix-values`, `fix-ellipsis`, `fix-quotes`, `remove-comments`) operates only outside double-quoted string literals (`_scan.py` / `scan.ts`: `string_end`, `map_outside_strings`). Text such as `"None of this is True"`, `"it's"`, `"a, b, }"` or `'# TODO'` inside a value is never rewritten. `fix-encoding` replaces only *unpaired* UTF-16 surrogates in TypeScript, so emoji and other astral characters survive.
+
+These invariants are enforced by identity property tests in both packages (`tests/property`): any valid JSON value, compact or pretty-printed, must round-trip through `repair()` unchanged.
 
 ## Mandatory post-parse schema validate
 
@@ -24,6 +31,6 @@ The orchestrator **never** returns success without a schema check, even on synta
 
 - **O1 fixed sequential single-pass** — brittle on strategy interactions (Corder bug).
 - **O3 DAG with pre/post invariants** — breaks TS↔Python byte-equal parity tractability.
-- **O4 property-based fuzzer** — deferred to a later hardening release.
+- **O4 property-based fuzzer** — originally deferred; an identity property test now guards the fast path and string awareness.
 
 See full tradeoff matrix in the linked creative document.

@@ -2,9 +2,11 @@
 {"in": "{\"a\": False}", "out": "{\"a\": false}"}
 {"in": "{\"a\": None}", "out": "{\"a\": null}"}
 {"in": "[True, False, None]", "out": "[true, false, null]"}
-{"in": "{\"label\": \"True\"}", "out": "{\"label\": \"true\"}"}
+{"in": "{\"label\": \"True\"}", "out": "{\"label\": \"True\"}"}
+{"in": "{\"msg\": \"True story: None of this is False\", \"ok\": True}", "out": "{\"msg\": \"True story: None of this is False\", \"ok\": true}"}
 {"in": "{\"a\": \"TrueValue\"}", "out": "{\"a\": \"TrueValue\"}"}
 {"in": "{\"a\": true}", "out": "{\"a\": true}"}
 {"in": "TrueAndFalse", "out": "TrueAndFalse"}
 {"in": "True True True", "out": "true true true"}
 {"in": "{\"a\": 1}", "out": "{\"a\": 1}"}
+{"in": "{\"t\": \"None of this is True\", \"v\": None}", "out": "{\"t\": \"None of this is True\", \"v\": null}"}

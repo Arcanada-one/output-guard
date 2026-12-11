@@ -26,6 +26,16 @@ export const removeComments = (text: string): string => {
     }
     // Not in string
     if (ch === '"') { inString = true; result += ch; i++; continue; }
+    // Single-quoted (Python-style) string at a value position: copy verbatim so
+    // '#' or '//' inside it is not mistaken for a comment.
+    if (ch === "'" && /[{[,:]$/.test(result.trimEnd() || "{")) {
+      let j = i + 1;
+      while (j < text.length && text[j] !== "'") j += text[j] === "\\" ? 2 : 1;
+      j = Math.min(j + 1, text.length);
+      result += text.slice(i, j);
+      i = j;
+      continue;
+    }
     // // comment
     if (ch === "/" && text[i + 1] === "/") {
       while (i < text.length && text[i] !== "\n") i++;
