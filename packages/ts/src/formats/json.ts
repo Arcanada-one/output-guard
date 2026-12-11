@@ -1,5 +1,9 @@
 /**
- * json format: parse JSON, falling back to jsonrepair on syntax error.
+ * json format: strict JSON parse; explicit jsonrepair helper.
+ *
+ * No lenient fallback in parseJson: a fallback would let validate() report
+ * invalid text as valid and let repair() return data that `raw` does not
+ * parse to. Repairs are the job of the reported strategy chain.
  */
 import { jsonrepair } from "jsonrepair";
 import { ParseError } from "../errors.js";
@@ -7,14 +11,8 @@ import { ParseError } from "../errors.js";
 export const parseJson = (text: string): unknown => {
   try {
     return JSON.parse(text);
-  } catch {
-    // fallback: try jsonrepair
-    try {
-      const repaired = jsonrepair(text);
-      return JSON.parse(repaired);
-    } catch (e) {
-      throw new ParseError(`JSON parse failed: ${String(e)}`, e);
-    }
+  } catch (e) {
+    throw new ParseError(`JSON parse failed: ${String(e)}`, e);
   }
 };
 

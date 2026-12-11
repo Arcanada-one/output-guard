@@ -1,0 +1,14 @@
+{"in": "{\n  \"path\": \"notes/meeting.txt\"\n}", "ok": true, "raw": "{\n  \"path\": \"notes/meeting.txt\"\n}", "data": {"path": "notes/meeting.txt"}, "repaired": false, "strategies": [], "pass": "A"}
+{"in": "null", "ok": true, "raw": "null", "data": null, "repaired": false, "strategies": [], "pass": "A"}
+{"in": "{\"e\": \"\ud83d\ude81\u2705\", \"q\": \"\u00ab\u0446\u0438\u0442\u0430\u0442\u0430\u00bb it's\"}", "ok": true, "raw": "{\"e\": \"\ud83d\ude81\u2705\", \"q\": \"\u00ab\u0446\u0438\u0442\u0430\u0442\u0430\u00bb it's\"}", "data": {"e": "\ud83d\ude81\u2705", "q": "\u00ab\u0446\u0438\u0442\u0430\u0442\u0430\u00bb it's"}, "repaired": false, "strategies": [], "pass": "A"}
+{"in": "{\"t\": \"None of this is True\", \"v\": None, \"ok\": True}", "ok": true, "raw": "{\"t\": \"None of this is True\", \"v\": null, \"ok\": true}", "data": {"t": "None of this is True", "v": null, "ok": true}, "repaired": true, "strategies": ["fix-booleans"], "pass": "A"}
+{"in": "```json\n{'name': 'O\\'Brien', 'note': '# keep', 'n': 1,}\n```", "ok": true, "raw": "{\"name\": \"O'Brien\", \"note\": \"# keep\", \"n\": 1}", "data": {"name": "O'Brien", "note": "# keep", "n": 1}, "repaired": true, "strategies": ["strip-fences", "fix-commas", "fix-quotes"], "pass": "A"}
+{"in": "\u041a\u043e\u043d\u0435\u0447\u043d\u043e! \u0412\u043e\u0442 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442:\n{\"a\": [1, 2,], \"b\": \"x, y, }\"}\n\u0413\u043e\u0442\u043e\u0432\u043e.", "ok": true, "raw": "{\"a\": [1, 2], \"b\": \"x, y, }\"}", "data": {"a": [1, 2], "b": "x, y, }"}, "repaired": true, "strategies": ["extract-json", "fix-commas"], "pass": "A"}
+{"in": "{\"a\": 1, \"b\": [1, 2", "ok": true, "raw": "{\"a\": 1, \"b\": [1, 2]}", "data": {"a": 1, "b": [1, 2]}, "repaired": true, "strategies": ["fix-closers"], "pass": "A"}
+{"in": "{a: 1, b: \"c: d\"}", "ok": true, "raw": "{\"a\": 1, \"b\": \"c: d\"}", "data": {"a": 1, "b": "c: d"}, "repaired": true, "strategies": ["fix-keys"], "pass": "A"}
+{"in": "{\"total\": twelve}", "ok": false}
+{"in": "{\"a\": }", "ok": false}
+{"in": "hello", "ok": false}
+{"in": "", "ok": false}
+{"in": "{\"a\": NaN}", "ok": true, "raw": "{\"a\": null}", "data": {"a": null}, "repaired": true, "strategies": ["fix-values"], "pass": "A"}
+{"in": "{\"\u0440\u0435\u0433\u0438\u043e\u043d\": \u0441\u0443\u043c\u043c\u0430}", "ok": false}

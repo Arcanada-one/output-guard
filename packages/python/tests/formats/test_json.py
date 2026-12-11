@@ -9,8 +9,15 @@ def test_parse_array() -> None:
     assert parse_json("[1, 2, 3]") == [1, 2, 3]
 
 
-def test_parse_with_repair_fallback() -> None:
-    assert parse_json('{"a": 1,}') == {"a": 1}
+def test_parse_is_strict() -> None:
+    # No hidden lenient fallback: repairs belong to the reported strategy chain.
+    import pytest
+
+    from output_guard.errors import ParseError
+
+    for bad in ('{"a": 1,}', '{"total": twelve}', "NaN", '{"a": Infinity}'):
+        with pytest.raises(ParseError):
+            parse_json(bad)
 
 
 def test_parse_unrepairable_returns_something() -> None:

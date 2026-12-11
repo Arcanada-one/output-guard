@@ -63,11 +63,10 @@ def test_validate_clean() -> None:
 
 
 def test_validate_invalid_no_repair() -> None:
-    result = validate('{"a":1,}')
-    # validate does NOT repair — trailing comma stays a syntax error before fallback
-    # but parse_json now falls back to json-repair internally → valid True
-    # We document this: validate uses parse_json which itself repairs.
-    assert result.valid is True
+    # validate does NOT repair: a trailing comma is invalid JSON.
+    assert validate('{"a":1,}').valid is False
+    # Bare words are not silently turned into strings.
+    assert validate('{"total": twelve}').valid is False
 
 
 def test_parse_function() -> None:
@@ -86,8 +85,18 @@ def test_validate_and_repair_clean() -> None:
 
 
 def test_validate_and_repair_with_repair() -> None:
-    # json-repair fallback inside parse_json catches the trailing comma during
-    # the direct-parse path; orchestrator therefore returns (valid, None).
+    # Direct validation fails on the trailing comma; the repair is reported.
     v, r = validate_and_repair('{"a":1,}', "json", pydantic_adapter(_Doc))
     assert v.valid is True
-    assert r is None
+    assert r is not None
+    assert r.repaired is True
+    assert r.strategies_applied == ["fix-commas"]
+
+
+def test_validate_and_repair_null_result_is_valid() -> None:
+    # "None" repairs to JSON null; null is data, not "no data" (TS parity).
+    v, r = validate_and_repair("None", "json")
+    assert v.valid is True
+    assert v.data is None
+    assert r is not None
+    assert r.raw == "null"

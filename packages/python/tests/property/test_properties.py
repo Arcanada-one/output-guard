@@ -128,3 +128,18 @@ def test_repair_is_identity_on_valid_json(
     assert result.strategies_applied == []
     assert result.raw == text
     assert result.data == value
+
+
+@given(st.text(max_size=40))
+@settings(max_examples=500, deadline=None)
+def test_repair_result_is_self_consistent(text: str) -> None:
+    """On success, raw strict-parses to data; repaired iff raw differs from input."""
+    from output_guard.errors import ParseError
+
+    try:
+        result = repair(text, "json")
+    except ParseError:
+        return
+    assert json.loads(result.raw) == result.data
+    assert result.repaired == (result.raw != text)
+    assert result.repaired == bool(result.strategies_applied)

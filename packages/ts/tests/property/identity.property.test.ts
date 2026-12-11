@@ -44,3 +44,31 @@ describe("property: repair is identity on valid JSON", () => {
     expect(result.data).toEqual({ e: "\u{1F681}✅" });
   });
 });
+
+describe("property: repair result is self-consistent", () => {
+  it("raw strict-parses to data; repaired iff raw differs from input", () => {
+    fc.assert(
+      fc.property(fc.string({ unit: "binary", maxLength: 40 }), (text) => {
+        let r: ReturnType<typeof repair>;
+        try {
+          r = repair(text, "json");
+        } catch {
+          return;
+        }
+        expect(JSON.parse(r.raw)).toEqual(r.data);
+        expect(r.repaired).toBe(r.raw !== text);
+        expect(r.repaired).toBe(r.strategiesApplied.length > 0);
+      }),
+      { numRuns: 500 },
+    );
+  });
+});
+
+describe("validateAndRepair: null result", () => {
+  it("treats a repair to JSON null as valid data", async () => {
+    const { validateAndRepair } = await import("../../src/orchestrator.js");
+    const { validation, repair: r } = validateAndRepair("None", "json");
+    expect(validation).toEqual({ valid: true, data: null });
+    expect(r?.raw).toBe("null");
+  });
+});

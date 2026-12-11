@@ -10,12 +10,10 @@ describe("format: json", () => {
     expect(parseJson("[1, 2, 3]")).toEqual([1, 2, 3]);
   });
 
-  it("uses jsonrepair on trailing comma", () => {
-    expect(parseJson('{"a": 1,}')).toEqual({ a: 1 });
-  });
-
-  it("uses jsonrepair on single-quoted keys", () => {
-    expect(parseJson("{'a': 1}")).toEqual({ a: 1 });
+  it("is strict: no hidden jsonrepair fallback", () => {
+    for (const bad of ['{"a": 1,}', "{'a': 1}", '{"total": twelve}']) {
+      expect(() => parseJson(bad)).toThrow();
+    }
   });
 
   it("throws ParseError on lone closing brace (truly unrepaireable)", () => {

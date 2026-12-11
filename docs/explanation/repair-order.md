@@ -9,6 +9,8 @@ Strategies (`fix-quotes`, `fix-commas`, `fix-keys`, …) are non-commutative. Ap
 **Two-pass orchestrator with a strict-parse fast path.**
 
 0. **Fast path — strict parse.** If the input already parses strictly (for JSON: `JSON.parse` / `json.loads` with `NaN`/`Infinity` rejected), it is returned as-is: `repaired = false`, `strategies_applied = []`, `pass = "A"`, schema still validated. No strategy ever touches valid input, so valid output can never be corrupted by a repair.
+
+   Parsing is strict at every step: there is no hidden lenient fallback inside the parser, so every change to the input is made by a strategy listed in `strategies_applied`, and on success `raw` strict-parses to `data`.
 1. **Pass A — combined apply.** Run the full strategy chain in declared order, single pass. Most production failures (markdown fences, trailing commas, Python booleans) are independent and clean up in one shot. Fast path: ~250µs median.
 2. **Pass B — isolating fallback.** If Pass A output fails schema validation, replay each strategy in isolation against the original input, picking the first repair that schema-validates. Slower (~3ms worst case) but interaction-safe.
 3. **Exhausted.** Both passes failed → `RepairReport.pass = "exhausted"` + `final_valid = false`.

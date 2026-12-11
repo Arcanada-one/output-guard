@@ -217,9 +217,8 @@ def validate_and_repair(
 
     try:
         repair_result = repair(text, fmt, schema)
-        if repair_result.data is not None:
-            return ValidationResult(valid=True, data=repair_result.data), repair_result
-        return ValidationResult(valid=False, errors=["Repair produced no data"]), repair_result
+        # A successful repair always carries data; None is the JSON value null.
+        return ValidationResult(valid=True, data=repair_result.data), repair_result
     except (ParseError, SchemaValidationError) as e:
         return ValidationResult(valid=False, errors=[str(e)]), None
 
