@@ -1,6 +1,6 @@
 # @arcanada/output-guard
 
-> Ecosystem-wide LLM structured-output repair pipeline.
+> LLM structured-output repair pipeline for all projects of Arcanada, the Laboratory of Autonomous Systems and Technologies (LAST).
 >
 > **Жизнь одного человека имеет значение / One human life matters**
 
@@ -36,4 +36,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Provenance
 
-Part of the Arcanada Ecosystem — Model Connector domain.
+A project of the Arcanada Laboratory (LAST) — Model Connector domain.

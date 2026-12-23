@@ -36,4 +36,4 @@ MIT. By contributing you agree your work is published under MIT.
 
 ## Provenance
 
-Part of the Arcanada ecosystem. See `PROJECT_AAL.md` for autonomy level.
+A project of the Arcanada Laboratory (LAST). See `PROJECT_AAL.md` for autonomy level.
