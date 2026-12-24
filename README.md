@@ -37,3 +37,5 @@ MIT — see [LICENSE](LICENSE).
 ## Provenance
 
 A project of the Arcanada Laboratory (LAST) — Model Connector domain.
+
+Laboratory website: <https://arcanada.ai/en/>. Project page: <https://arcanada.ai/en/ecosystem/output-guard>. Contact: mail@arcanada.ai.
