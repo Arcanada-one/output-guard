@@ -12,7 +12,7 @@ permissions:
 jobs:
   public-surface:
     if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: Arcanada-one/datarim/.github/workflows/public-surface-lint.yml@67bfc7cf2e9eceaeb4945b50ec808e43ad67fcf8
+    uses: Arcanada-one/datarim/.github/workflows/public-surface-lint.yml@ed1c501e85177a146f75cf013df59f583a4b20a3
     with:
       runner_labels: '["self-hosted","linux","public-ci-host"]'
       datarim_ref: '67bfc7cf2e9eceaeb4945b50ec808e43ad67fcf8'
