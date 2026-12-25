@@ -15,11 +15,15 @@ on:
       - ".github/workflows/ci-python.yml"
       - ".github/workflows/publish-pypi.yml"
 
+permissions:
+  contents: read
+
 jobs:
   test:
     # Datarim fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, linux, public-ci-host]
+    timeout-minutes: 15
     strategy:
       matrix:
         python: ["3.11", "3.12", "3.13"]
